@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E and G Chill Spot - Online Order</title>
+    <style>
+        :root {
+            --primary-bg: #f4ebd8;
+            --accent-color: #8b5e34;
+            --text-dark: #3a2618;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            background-color: var(--accent-color);
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+        .container {
+            display: flex;
+            width: 95%;
+            max-width: 1200px;
+            margin-top: 20px;
+            gap: 20px;
+        }
+        .menu-section {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .category-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--accent-color);
+        }
+        .category-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary-bg);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        .item-details {
+            flex: 1;
+        }
+        .item-name {
+            font-weight: 500;
+        }
+        .item-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        select, button {
+            padding: 5px;
+            border: 1px solid var(--accent-color);
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #6b4625;
+        }
+        .cart-section {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-items {
+            overflow-y: auto;
+            flex-grow: 1;
+            margin-bottom: 15px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            background: var(--primary-bg);
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .cart-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: right;
+            border-top: 2px solid var(--text-dark);
+            padding-top: 10px;
+        }
+        .checkout-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            margin-top: 15px;
+        }
+        .add-ons {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>E and G Chill Spot</h1>
+    <p>Official Order Menu</p>
+</header>
+
+<div class="container">
+    <div class="menu-section" id="menu-container">
+        </div>
+
+    <div class="cart-section">
+        <h2>Your Order</h2>
+        <div class="cart-items" id="cart-items">
+            <i>Your cart is empty.</i>
+        </div>
+        <div class="cart-total" id="cart-total">Total: ₱0.00</div>
+        <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+</div>
+
+<script>
+    // Complete Menu Data based on the image
+    const menuData = [
+        {
+            category: "Siomai",
+            items: ["Beef", "Pork ⭐", "Chicken"],
+            variants: [{name: "No Rice", price: 5}, {name: "W/ Rice", price: 35}]
+        },
+        {
+            category: "Fried Chicken",
+            items: ["BBQ", "Buffalo ⭐", "Cheese", "Teriyaki ⭐", "Honey Butter"],
+            variants: [{name: "W/ Rice (1pc)", price: 70}, {name: "6 pcs", price: 160}]
+        },
+        {
+            category: "Other Food Menu",
+            customVariants: true,
+            items: [
+                {name: "Pastil ⭐", variants: [{name: "No Rice", price: 20}, {name: "W/ Rice", price: 35}]},
+                {name: "Shanghai", variants: [{name: "No Rice", price: 10}, {name: "W/ Rice", price: 55}]},
+                {name: "Hungarian", variants: [{name: "No Rice", price: 40}, {name: "W/ Rice", price: 55}]}
+            ]
+        },
+        {
+            category: "Fries",
+            items: ["BBQ ⭐", "Cheese", "Sour Cream"],
+            variants: [{name: "Regular", price: 35}, {name: "Medium", price: 75}, {name: "BFF", price: 149}]
+        },
+        {
+            category: "Fruit Tea Series",
+            items: ["FT: Green Apple ⭐", "FT: Strawberry", "FT: Lychee", "FT: Mango", "FT: Lemon ⭐", "FT: Lemon w/ Vanilla"],
+            variants: [{name: "16oz", price: 29}, {name: "22oz", price: 39}]
+        },
+        {
+            category: "Fruit Soda Series",
+            items: ["FS: Green Apple", "FS: Strawberry", "FS: Blueberry", "FS: Lychee", "FS: Mango", "FS: Lemon"],
+            variants: [{name: "16oz", price: 29}, {name: "22oz", price: 39}]
+        },
+        {
+            category: "Coffee Series",
+            items: ["Iced Strawberry Macchiato", "Iced Caramel Macchiato ⭐", "Iced Hazelnut Macchiato", "Iced Vanilla Macchiato", "Iced Mocha Macchiato", "Iced Taro Macchiato", "Iced Americano ⭐", "Iced Spanish Latte", "Iced Matcha Latte", "Iced Mocha Caramel Latte"],
+            variants: [{name: "16oz", price: 39}, {name: "22oz", price: 49}]
+        },
+        {
+            category: "Milktea Series",
+            items: ["MT: Cookies & Cream ⭐", "MT: Wintermelon", "MT: Red Velvet", "MT: Chocolate", "MT: Hokkaido", "MT: Okinawa ⭐", "MT: Matcha ⭐", "MT: Taro"],
+            variants: [{name: "16oz", price: 39}, {name: "22oz", price: 49}]
+        },
+        {
+            category: "Milk Series",
+            items: ["MS: Strawberry ⭐", "MS: Blueberry", "MS: Mango ⭐", "MS: Taro", "MS: Cookies & Cream", "MS: Lychee", "MS: Matcha", "MS: Red Velvet", "MS: Chocolate"],
+            variants: [{name: "16oz", price: 39}, {name: "22oz", price: 49}]
+        },
+        {
+            category: "Fruit Yakult Series",
+            items: ["FY: Strawberry ⭐", "FY: Blueberry", "FY: Mango", "FY: Lychee ⭐"],
+            variants: [{name: "16oz", price: 44}, {name: "22oz", price: 54}]
+        },
+        {
+            category: "Sticky Milk Series",
+            items: ["SM: Chocolate ⭐", "SM: Red Velvet ⭐", "SM: Matcha", "SM: Taro", "SM: Cookies & Cream"],
+            variants: [{name: "16oz", price: 59}, {name: "22oz", price: 79}]
+        },
+        {
+            category: "ADD ONS",
+            customVariants: true,
+            items: [
+                {name: "Beverage: Nata", variants: [{name: "Add", price: 15}]},
+                {name: "Beverage: Pearl", variants: [{name: "Add", price: 15}]},
+                {name: "Beverage: Gulaman", variants: [{name: "Add", price: 15}]},
+                {name: "Beverage: Extra Syrup", variants: [{name: "Add", price: 15}]},
+                {name: "Food: Egg", variants: [{name: "Add", price: 15}]},
+                {name: "Food: Extra Rice", variants: [{name: "Add", price: 15}]}
+            ]
+        }
+    ];
+
+    let cart = [];
+
+    // Initialize Menu
+    function renderMenu() {
+        const container = document.getElementById('menu-container');
+        
+        menuData.forEach((categoryData, catIndex) => {
+            let cardHtml = `<div class="category-card">
+                                <div class="category-title">${categoryData.category}</div>`;
+            
+            categoryData.items.forEach((item, itemIndex) => {
+                const isCustom = categoryData.customVariants;
+                const itemName = isCustom ? item.name : item;
+                const variants = isCustom ? item.variants : categoryData.variants;
+                
+                let selectOptions = variants.map((v, vIndex) => 
+                    `<option value="${vIndex}">${v.name} - ₱${v.price}</option>`
+                ).join('');
+
+                cardHtml += `
+                    <div class="menu-item">
+                        <div class="item-details">
+                            <div class="item-name">${itemName}</div>
+                        </div>
+                        <div class="item-controls">
+                            <select id="sel-${catIndex}-${itemIndex}">
+                                ${selectOptions}
+                            </select>
+                            <button onclick="addToCart(${catIndex}, ${itemIndex})">Add</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cardHtml += `</div>`;
+            container.innerHTML += cardHtml;
+        });
+    }
+
+    // Cart Logic
+    function addToCart(catIndex, itemIndex) {
+        const category = menuData[catIndex];
+        const isCustom = category.customVariants;
+        
+        const itemObj = isCustom ? category.items[itemIndex] : { name: category.items[itemIndex], variants: category.variants };
+        const selectEl = document.getElementById(`sel-${catIndex}-${itemIndex}`);
+        const selectedVariantIndex = selectEl.value;
+        const selectedVariant = itemObj.variants[selectedVariantIndex];
+
+        cart.push({
+            name: itemObj.name,
+            variantName: selectedVariant.name,
+            price: selectedVariant.price,
+            id: Date.now()
+        });
+
+        updateCartUI();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const cartContainer = document.getElementById('cart-items');
+        const totalEl = document.getElementById('cart-total');
+        
+        if (cart.length === 0) {
+            cartContainer.innerHTML = '<i>Your cart is empty.</i>';
+            totalEl.innerText = 'Total: ₱0.00';
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+
+        cart.forEach(item => {
+            total += item.price;
+            html += `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <span style="font-size: 0.8em; color: #555;">${item.variantName}</span>
+                    </div>
+                    <div>
+                        ₱${item.price}
+                        <button style="margin-left: 10px; padding: 2px 6px; background: #dc3545;" onclick="removeFromCart(${item.id})">X</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        cartContainer.innerHTML = html;
+        totalEl.innerText = `Total: ₱${total.toFixed(2)}`;
+    }
+
+    function checkout() {
+        if(cart.length === 0) {
+            alert("Please add items to your cart first!");
+            return;
+        }
+
+        // Generate receipt HTML format
+        let receiptHTML = `
+            <html>
+            <head>
+                <title>Receipt - E and G Chill Spot</title>
+                <style>
+                    body { font-family: monospace; width: 300px; margin: 0 auto; padding: 20px; color: #000; }
+                    h2 { text-align: center; margin-bottom: 5px; font-size: 18px; }
+                    p { text-align: center; margin-top: 0; font-size: 12px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
+                    .item { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+                    .item-name { width: 70%; }
+                    .total { display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; border-top: 1px dashed #000; padding-top: 10px; margin-top: 10px; }
+                    .footer { text-align: center; margin-top: 20px; font-size: 12px; }
+                </style>
+            </head>
+            <body>
+                <h2>E and G Chill Spot</h2>
+                <p>Official Receipt<br>Date: ${new Date().toLocaleString()}</p>
+        `;
+
+        let total = 0;
+        cart.forEach(item => {
+            receiptHTML += `
+                <div class="item">
+                    <span class="item-name">${item.name} (${item.variantName})</span>
+                    <span>₱${item.price.toFixed(2)}</span>
+                </div>
+            `;
+            total += item.price;
+        });
+
+        receiptHTML += `
+                <div class="total">
+                    <span>TOTAL</span>
+                    <span>₱${total.toFixed(2)}</span>
+                </div>
+                <div class="footer">Thank you for your order!</div>
+            </body>
+            </html>
+        `;
+
+        // Open a hidden window to display the receipt
+        let printWindow = window.open('', '', 'width=400,height=600');
+        printWindow.document.write(receiptHTML);
+        printWindow.document.close();
+        printWindow.focus();
+
+        // Clear cart after successful checkout
+        cart = [];
+        updateCartUI();
+    }
+
+    // Run on load
+    window.onload = renderMenu;
+</script>
+
+  <script>
+    // This safely intercepts your existing checkout function to save data without changing the original code
+    const originalCheckoutFunction = checkout;
+    
+    checkout = function() {
+        if (cart.length > 0) {
+            // Get existing inventory data or start a new list
+            let inventoryData = JSON.parse(localStorage.getItem('eg_inventory')) || [];
+            
+            // Add the current order to the inventory record
+            inventoryData = inventoryData.concat(cart);
+            
+            // Save it back to the browser's memory
+            localStorage.setItem('eg_inventory', JSON.stringify(inventoryData));
+        }
+        
+        // Run your original checkout process normally
+        originalCheckoutFunction();
+    }
+</script>
+  
+</body>
+</html>
